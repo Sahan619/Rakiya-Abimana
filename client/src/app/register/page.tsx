@@ -29,6 +29,16 @@ export default function RegisterPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [registrationSucceeded, setRegistrationSucceeded] = useState(false);
+
+  useEffect(() => {
+    if (!registrationSucceeded) return;
+    const timeoutId = window.setTimeout(() => {
+      setRegistrationSucceeded(false);
+      router.push("/jobs");
+    }, 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [registrationSucceeded, router]);
 
   useEffect(() => {
     api.get<{ districts: District[] }>("/master/districts")
@@ -68,7 +78,11 @@ export default function RegisterPage() {
         funderProfile: role === "Funder" ? { accountType: form.accountType, organizationName: form.organizationName, organizationType: form.organizationType, fundingInterests: form.fundingInterests, focusSectors: form.focusSectors, focusDistricts: form.focusDistricts } : undefined,
         trainingProviderProfile: role === "TrainingProvider" ? { institutionName: form.institutionName, trainingCategories: form.trainingCategories, coursesOffered: form.coursesOffered, accreditation: form.accreditation, trainingLocation: form.trainingLocation, contactPhone: form.providerPhone, website: form.providerWebsite } : undefined
       });
-      router.push(role === "JobSeeker" ? "/jobs" : role === "Employer" ? "/jobs/my" : role === "Entrepreneur" ? "/pitches/my" : role === "Funder" ? "/pitches" : "/profile");
+      if (["JobSeeker", "Entrepreneur", "Employer", "Funder"].includes(role)) {
+        setRegistrationSucceeded(true);
+      } else {
+        router.push(role === "JobSeeker" ? "/jobs" : role === "Employer" ? "/jobs/my" : role === "Entrepreneur" ? "/pitches/my" : role === "Funder" ? "/pitches" : "/profile");
+      }
     } catch (registrationError: any) { setError(registrationError.message || "Registration failed. Please review your details."); } finally { setLoading(false); }
   };
 
@@ -84,5 +98,6 @@ export default function RegisterPage() {
       {step === 4 && <div className="text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><ShieldCheck size={24} /></span><h2 className="mt-3 text-lg font-semibold text-slate-950">Ready to join as a {registrationRoles.find((item) => item.value === role)?.label || "account"}</h2><p className="mx-auto mt-1.5 max-w-lg text-sm leading-5 text-slate-600">Your profile will be created securely. Verification is a separate manual-review process.</p><label className="mx-auto mt-4 flex max-w-xl items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-sm text-slate-700"><input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} className="mt-1 h-4 w-4 rounded border-slate-300 text-primary-700" /><span>I agree to the Terms of Service and Privacy Notice.</span></label></div>}
       <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-1"><button type="button" onClick={() => { setError(null); setStep((current) => Math.max(1, current - 1)); }} disabled={step === 1 || loading} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:invisible"><ArrowLeft size={16} />Back</button>{step < 4 ? <button type="button" onClick={next} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary-700 px-5 text-sm font-semibold text-white transition hover:bg-primary-800">Continue<ArrowRight size={16} /></button> : <button type="submit" disabled={loading || !termsAccepted} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary-700 px-5 text-sm font-semibold text-white transition hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Creating account..." : "Create account"}<Check size={16} /></button>}</div>
     </form><p className="mt-1 text-center text-sm text-slate-500">Already registered? <Link href="/login" className="font-semibold text-primary-800 hover:underline">Sign in</Link></p>
+    {registrationSucceeded && <div role="status" aria-live="polite" className="fixed left-1/2 top-4 z-[60] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-lg"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><Check size={18} strokeWidth={2.5} /></span><span>Registered Successfully!</span></div>}
   </div>;
 }
