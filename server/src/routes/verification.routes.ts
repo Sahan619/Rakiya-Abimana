@@ -7,6 +7,13 @@ import { encryptData, decryptData } from "../services/crypto.service";
 import { getVerificationHook } from "../services/nic.service";
 import { logAuditAction } from "../services/audit.service";
 import { createNotification } from "../services/notification.service";
+import { hasPermission } from "../config/permissions";
+import {
+  createPresignedGetUrl,
+  deleteFromS3,
+  uploadToS3,
+  validateUpload
+} from "../services/s3-upload.service";
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -22,6 +29,8 @@ router.post(
     { name: "institutionDoc", maxCount: 1 }
   ]),
   async (req: Request, res: Response) => {
+    const uploadedKeys: string[] = [];
+    let uploadedFilesPersisted = false;
     try {
       const { nicNumber } = req.body;
       const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
@@ -73,16 +82,42 @@ router.post(
       // 2. Encrypt NIC at rest using AES-256-GCM
       const encryptedNic = hasNic ? encryptData(nicNumber.trim().toUpperCase()) : existingReq?.encryptedNic || null;
 
-      // 3. Process document uploads
-      const gramaDocUrl = files?.gramaNiladhariDoc?.[0]
-        ? `/uploads/${files.gramaNiladhariDoc[0].filename}`
-        : undefined;
-      const businessDocUrl = files?.businessRegDoc?.[0]
-        ? `/uploads/${files.businessRegDoc[0].filename}`
-        : undefined;
-      const institutionDocUrl = files?.institutionDoc?.[0]
-        ? `/uploads/${files.institutionDoc[0].filename}`
-        : undefined;
+      // 3. Upload new documents to private S3 storage
+      let gramaDocUrl: string | undefined;
+      let businessDocUrl: string | undefined;
+      let institutionDocUrl: string | undefined;
+      const uploadedMetadata: Array<{
+        key: string;
+        originalName: string;
+        mimeType: string;
+        size: number;
+      }> = [];
+      const documentFields = [
+        ["gramaNiladhariDoc", "grama"],
+        ["businessRegDoc", "business"],
+        ["institutionDoc", "institution"]
+      ] as const;
+
+      for (const [fieldName, outputName] of documentFields) {
+        const file = files?.[fieldName]?.[0];
+        if (!file) continue;
+
+        try {
+          validateUpload(file);
+        } catch (validationError: any) {
+          await Promise.allSettled(uploadedKeys.map((key) => deleteFromS3(key)));
+          return res.status(400).json({
+            error: validationError?.message || "Invalid verification document"
+          });
+        }
+
+        const uploaded = await uploadToS3(file, "verification", user.id);
+        uploadedKeys.push(uploaded.key);
+        uploadedMetadata.push(uploaded);
+        if (outputName === "grama") gramaDocUrl = uploaded.key;
+        if (outputName === "business") businessDocUrl = uploaded.key;
+        if (outputName === "institution") institutionDocUrl = uploaded.key;
+      }
 
       // 4. Save verification request with system-calculated DOB match
       const verificationData = {
@@ -102,14 +137,54 @@ router.post(
         })
       };
 
-      const record = await prisma.verificationRequest.upsert({
-        where: { userId: user.id },
-        update: verificationData,
-        create: {
-          ...verificationData,
-          userId: user.id
+      const record = await prisma.$transaction(async (transaction) => {
+        const savedRequest = await transaction.verificationRequest.upsert({
+          where: { userId: user.id },
+          update: verificationData,
+          create: {
+            ...verificationData,
+            userId: user.id
+          }
+        });
+
+        if (uploadedMetadata.length > 0) {
+          await transaction.uploadedFile.createMany({
+            data: uploadedMetadata.map((file) => ({
+              key: file.key,
+              originalName: file.originalName,
+              mimeType: file.mimeType,
+              size: file.size,
+              category: "verification",
+              entityType: "VerificationRequest",
+              entityId: savedRequest.id,
+              uploaderId: user.id
+            }))
+          });
         }
+        return savedRequest;
       });
+      uploadedFilesPersisted = uploadedMetadata.length > 0;
+
+      if (uploadedMetadata.length > 0) {
+        const replacedKeys = [
+          gramaDocUrl && existingReq?.gramaNiladhariDocUrl !== gramaDocUrl
+            ? existingReq?.gramaNiladhariDocUrl
+            : null,
+          businessDocUrl && existingReq?.businessRegDocUrl !== businessDocUrl
+            ? existingReq?.businessRegDocUrl
+            : null,
+          institutionDocUrl && existingReq?.institutionDocUrl !== institutionDocUrl
+            ? existingReq?.institutionDocUrl
+            : null
+        ].filter((key): key is string => key != null && !key.startsWith("/uploads/"));
+
+        if (replacedKeys.length > 0) {
+          await prisma.uploadedFile.deleteMany({
+            where: { key: { in: replacedKeys } }
+          });
+          await Promise.allSettled(replacedKeys.map((key) => deleteFromS3(key)));
+        }
+      }
 
       await logAuditAction(prisma, {
         action: "VERIFICATION_SUBMITTED",
@@ -130,7 +205,60 @@ router.post(
       });
     } catch (err: any) {
       console.error("Verification submit error:", err);
+      if (!uploadedFilesPersisted) {
+        await Promise.allSettled(uploadedKeys.map((key) => deleteFromS3(key)));
+      }
       return res.status(500).json({ error: "Failed to submit verification details" });
+    }
+  }
+);
+
+// GET /api/verification/document/:id/:field - Private, short-lived document access
+router.get(
+  "/document/:id/:field",
+  authenticateToken,
+  async (req: Request, res: Response) => {
+    try {
+      const fields: Record<string, "gramaNiladhariDocUrl" | "businessRegDocUrl" | "institutionDocUrl"> = {
+        gramaNiladhariDoc: "gramaNiladhariDocUrl",
+        businessRegDoc: "businessRegDocUrl",
+        institutionDoc: "institutionDocUrl"
+      };
+      const field = fields[req.params.field];
+      if (!field) {
+        return res.status(400).json({ error: "Invalid document field" });
+      }
+
+      const verification = await prisma.verificationRequest.findUnique({
+        where: { id: req.params.id },
+        select: {
+          userId: true,
+          gramaNiladhariDocUrl: true,
+          businessRegDocUrl: true,
+          institutionDocUrl: true
+        }
+      });
+      if (!verification) {
+        return res.status(404).json({ error: "Verification request not found" });
+      }
+
+      const canReview = hasPermission(req.user!.roles, "verification:review");
+      if (verification.userId !== req.user!.id && !canReview) {
+        return res.status(403).json({ error: "Access denied. Insufficient permissions." });
+      }
+
+      const key = verification[field];
+      if (!key) {
+        return res.status(404).json({ error: "Document not found" });
+      }
+
+      if (key.startsWith("/uploads/")) {
+        return res.redirect(key);
+      }
+      return res.redirect(await createPresignedGetUrl(key));
+    } catch (err) {
+      console.error("Verification document access error:", err);
+      return res.status(500).json({ error: "Failed to access verification document" });
     }
   }
 );

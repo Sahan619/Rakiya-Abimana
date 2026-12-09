@@ -56,6 +56,7 @@ test("anonymizes affected audit data and deletes the user transactionally", asyn
     user: {
       findUnique: async () => ({
         verificationRequest: null,
+        uploadedFiles: [],
         jobsPosted: [{ id: "job-1", title: "Fictional job", description: "Fictional description", sourceLanguage: "en" }],
         pitches: [],
         sentMessages: [],

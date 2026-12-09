@@ -10,6 +10,8 @@
     "test:permissions": "ts-node src/config/permissions.test.ts",
     "test:crypto": "ts-node src/services/crypto.service.test.ts",
     "test:account-deletion": "ts-node src/services/account-deletion.service.test.ts",
+    "test:s3-integration": "ts-node src/services/s3-upload.integration.test.ts",
+    "test:s3-validation": "ts-node src/services/s3-upload.service.test.ts",
     "test:funders": "ts-node src/services/funder-directory.test.ts",
     "test:translation": "ts-node src/services/translation.test.ts",
     "prisma:generate": "prisma generate",
@@ -18,6 +20,8 @@
     "seed:demo-jobs": "ts-node prisma/seed-demo-jobs.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
     "@prisma/client": "^5.19.1",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",

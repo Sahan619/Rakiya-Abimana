@@ -83,6 +83,24 @@ model User {
   receivedMessages Message[]      @relation("ReceivedMessages")
   notifications    Notification[]
   auditActions     AuditLog[]     @relation("ActorLogs")
+  uploadedFiles    UploadedFile[]
+}
+
+model UploadedFile {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  category     String
+  entityType   String?
+  entityId     String?
+  uploaderId   String
+  createdAt    DateTime @default(now())
+  uploader     User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([uploaderId])
+  @@index([entityType, entityId])
 }
 
 model UserRole {

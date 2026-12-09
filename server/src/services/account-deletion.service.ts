@@ -26,21 +26,29 @@ function translationCacheKeys(text: string, sourceLanguage: string): string[] {
 }
 
 function safeUploadPath(uploadUrl: string): string | null {
+  if (!uploadUrl.startsWith("/uploads/")) return null;
+
   const fileName = path.basename(uploadUrl);
-  if (!fileName || fileName === "." || fileName === "..") return null;
+  if (!fileName || fileName === "." || fileName === ".." || uploadUrl !== `/uploads/${fileName}`) {
+    return null;
+  }
 
   const filePath = path.resolve(uploadDir, fileName);
   return path.dirname(filePath) === uploadDir ? filePath : null;
 }
 
-async function removeVerificationFiles(urls: Array<string | null>): Promise<void> {
-  for (const url of urls) {
-    if (!url) continue;
-    const filePath = safeUploadPath(url);
-    if (!filePath) {
-      throw new Error("Verification file path is invalid");
+async function removeStoredFiles(keys: Array<string | null>): Promise<void> {
+  for (const key of new Set(keys.filter((value): value is string => Boolean(value)))) {
+    if (key.startsWith("/uploads/")) {
+      const filePath = safeUploadPath(key);
+      if (!filePath) {
+        throw new Error("Verification file path is invalid");
+      }
+      await fs.rm(filePath, { force: true });
+    } else {
+      const s3UploadService: typeof import("./s3-upload.service") = require("./s3-upload.service");
+      await s3UploadService.deleteFromS3(key);
     }
-    await fs.rm(filePath, { force: true });
   }
 }
 
@@ -55,6 +63,9 @@ export async function deleteUserAccount(prisma: PrismaClient, userId: string): P
           businessRegDocUrl: true,
           institutionDocUrl: true
         }
+      },
+      uploadedFiles: {
+        select: { key: true }
       },
       jobsPosted: {
         select: {
@@ -81,10 +92,11 @@ export async function deleteUserAccount(prisma: PrismaClient, userId: string): P
     throw new Error("User not found");
   }
 
-  await removeVerificationFiles([
+  await removeStoredFiles([
     userData.verificationRequest?.gramaNiladhariDocUrl ?? null,
     userData.verificationRequest?.businessRegDocUrl ?? null,
-    userData.verificationRequest?.institutionDocUrl ?? null
+    userData.verificationRequest?.institutionDocUrl ?? null,
+    ...userData.uploadedFiles.map((file) => file.key)
   ]);
 
   const retainedAuditTargetIds = [

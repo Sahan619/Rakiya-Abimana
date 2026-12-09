@@ -17,6 +17,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
 export default function VerifierQueuePage() {
   const { can, loading: authLoading } = useAuth();
   const hasReviewAccess = can("verification:review") || can("pitch:review");
@@ -219,7 +221,7 @@ export default function VerifierQueuePage() {
                     <div className="space-y-1 mt-0.5">
                       {item.gramaNiladhariDocUrl ? (
                         <a
-                          href={`http://localhost:5000${item.gramaNiladhariDocUrl}`}
+                          href={`${API_BASE_URL}/verification/document/${item.id}/gramaNiladhariDoc`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
@@ -232,13 +234,24 @@ export default function VerifierQueuePage() {
                       )}
                       {item.businessRegDocUrl && (
                         <a
-                          href={`http://localhost:5000${item.businessRegDocUrl}`}
+                          href={`${API_BASE_URL}/verification/document/${item.id}/businessRegDoc`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
                         >
                           <ExternalLink size={12} />
                           <span>Business Reg Doc</span>
+                        </a>
+                      )}
+                      {item.institutionDocUrl && (
+                        <a
+                          href={`${API_BASE_URL}/verification/document/${item.id}/institutionDoc`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
+                        >
+                          <ExternalLink size={12} />
+                          <span>Institution Doc</span>
                         </a>
                       )}
                     </div>
