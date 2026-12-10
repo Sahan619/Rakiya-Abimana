@@ -1,6 +1,8 @@
 {
   "common": {
     "appName": "Rakiya Abimana",
+    "tagline": "Skills · Work · Growth",
+    "chooseLanguage": "Choose language",
     "platformTitle": "Jobs & Micro-Business Funding Platform",
     "slogan": "Empowering Sri Lankan Workers & Local Entrepreneurs",
     "signIn": "Sign In",
@@ -33,6 +35,10 @@
     "lkr": "LKR"
   },
   "nav": {
+    "homeAria": "Rakiya-Abimana home",
+    "mainNavigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "jobs": "Jobs",
     "nearbyJobs": "Nearby Jobs",
     "pitches": "Micro-Business Funding",
@@ -66,6 +72,169 @@
     "termsConsent": "I agree to the Terms of Service and Privacy Notice for identity verification and platform usage.",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already registered?"
+  },
+  "registration": {
+    "title": "Create your account",
+    "description": "A role-first registration designed around your goals.",
+    "progressLabel": "Registration progress",
+    "steps": {
+      "accountType": "Account type",
+      "accountDetails": "Account details",
+      "yourProfile": "Your profile",
+      "finish": "Finish"
+    },
+    "accountTypeHeading": "What brings you here?",
+    "accountTypeDescription": "Admin and Verifier accounts are created by authorized administrators.",
+    "accountDetailsHeading": "Create your login",
+    "nicNotice": "You do not need a National Identity Card (NIC) to create an account.",
+    "passwordRequirements": "Use at least 8 characters for your password.",
+    "selectDistrict": "Select district",
+    "optional": "Optional",
+    "profileSuffix": "profile",
+    "profileDescription": "Only fields relevant to this role are shown.",
+    "readyPrefix": "Ready to join as a",
+    "confirmationDescription": "Your profile will be created securely.",
+    "verificationNotice": "Identity and business verification is a separate manual-review process.",
+    "termsAgreement": "I agree to the Terms of Service and Privacy Notice.",
+    "back": "Back",
+    "continue": "Continue",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "haveAccount": "Already registered?",
+    "signIn": "Sign in",
+    "success": "Registration successful!",
+    "accountTypes": {
+      "individual": "Individual donor",
+      "organization": "Organization"
+    },
+    "businessStages": {
+      "idea": "Idea stage"
+    },
+    "roles": {
+      "JobSeeker": {
+        "name": "Job Seeker",
+        "description": "Find work and connect with employers."
+      },
+      "Entrepreneur": {
+        "name": "Entrepreneur",
+        "description": "Grow a venture and seek funding."
+      },
+      "Employer": {
+        "name": "Employer",
+        "description": "Build a team and manage job openings."
+      },
+      "Funder": {
+        "name": "Funder",
+        "description": "Support promising businesses and ideas."
+      },
+      "TrainingProvider": {
+        "name": "Training Provider",
+        "description": "Offer training and help people build practical skills."
+      },
+      "other": {
+        "name": "account",
+        "description": "Create an account to access role-specific features."
+      }
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "dateOfBirth": "Date of birth",
+      "district": "Home / business district",
+      "phone": "Phone number",
+      "skills": "Skills",
+      "experienceYears": "Work experience (years)",
+      "educationQualifications": "Education / qualifications",
+      "preferredCategories": "Preferred job categories",
+      "preferredLocations": "Preferred working locations",
+      "expectedSalary": "Expected salary",
+      "companyName": "Company / business name",
+      "industry": "Industry / business category",
+      "contactPhone": "Contact phone",
+      "website": "Company website",
+      "businessRegNumber": "Business registration number",
+      "businessAddress": "Business address",
+      "companyDescription": "Company description",
+      "businessName": "Business / proposed name",
+      "businessCategory": "Business category",
+      "businessStage": "Current business stage",
+      "fundingRequirement": "Funding requirement",
+      "businessIdea": "Business idea",
+      "skillsExperience": "Skills and experience",
+      "accountType": "Account type",
+      "organizationName": "Organization name",
+      "organizationType": "Organization type",
+      "fundingInterests": "Funding interests",
+      "focusSectors": "Funding categories / focus sectors",
+      "focusDistricts": "Preferred districts",
+      "institutionName": "Institution / provider name",
+      "trainingCategories": "Training categories",
+      "coursesOffered": "Courses offered",
+      "accreditation": "Accreditation / qualifications",
+      "trainingLocation": "Training location"
+    },
+    "placeholders": {
+      "fullName": "Enter your full name",
+      "email": "name@example.com",
+      "password": "At least 8 characters",
+      "confirmPassword": "Enter your password again",
+      "dateOfBirth": "Select your date of birth",
+      "phone": "Enter your phone number",
+      "skills": "e.g. carpentry, customer service",
+      "experienceYears": "Years of work experience",
+      "educationQualifications": "Add your education or qualifications",
+      "preferredCategories": "e.g. construction, hospitality",
+      "preferredLocations": "Where would you prefer to work?",
+      "expectedSalary": "Expected salary in LKR",
+      "companyName": "Enter the company or business name",
+      "industry": "e.g. retail, agriculture, technology",
+      "contactPhone": "Enter a contact phone number",
+      "website": "https://example.com",
+      "businessRegNumber": "Enter the registration number",
+      "businessAddress": "Enter the business address",
+      "companyDescription": "Describe your company or business",
+      "businessName": "Enter your business or proposed name",
+      "businessCategory": "e.g. food, crafts, agriculture",
+      "businessStage": "e.g. idea, startup, growing",
+      "fundingRequirement": "Amount requested in LKR",
+      "businessIdea": "Describe your business idea",
+      "skillsExperience": "Describe relevant skills and experience",
+      "organizationName": "Enter the organization name",
+      "organizationType": "e.g. NGO, company, individual",
+      "fundingInterests": "Describe the businesses or projects you support",
+      "focusSectors": "e.g. agriculture, education, technology",
+      "focusDistricts": "Enter districts of interest",
+      "institutionName": "Enter the institution name",
+      "trainingCategories": "e.g. vocational, digital skills",
+      "coursesOffered": "List the courses you offer",
+      "accreditation": "Enter relevant accreditation or qualifications",
+      "trainingLocation": "Enter the training location"
+    },
+    "validation": {
+      "requiredFields": "Complete all required account fields.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordMin": "Password must be at least 8 characters long.",
+      "passwordMismatch": "Password and confirmation do not match.",
+      "invalidDate": "Enter a valid date of birth.",
+      "futureDate": "Date of birth cannot be in the future.",
+      "chooseRole": "Choose an account type to continue.",
+      "companyRequired": "Company or business name is required.",
+      "skillsRequired": "Skills are required for a Job Seeker profile.",
+      "institutionRequired": "Institution name is required.",
+      "acceptTerms": "Accept the Terms of Service and Privacy Notice to continue.",
+      "emailExists": "An account with this email address already exists.",
+      "invalidRole": "This account type cannot be registered here.",
+      "funderAccountType": "Choose either individual donor or organization.",
+      "invalidNumber": "Enter a valid number."
+    },
+    "errors": {
+      "districts": "Districts could not be loaded. Please try again.",
+      "roles": "Registration options could not be loaded. Please try again.",
+      "unavailable": "Registration is currently unavailable.",
+      "submitFailed": "Registration failed. Please review your details and try again."
+    }
   },
   "home": {
     "heroEyebrow": "A place for Sri Lankan talent to grow",

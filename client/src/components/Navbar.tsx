@@ -98,17 +98,17 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-[0_3px_18px_rgb(21_32_51/4%)] backdrop-blur">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Rakiya-Abimana home">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t("nav.homeAria", "Rakiya-Abimana home")}>
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-700 text-accent-100 shadow-sm transition group-hover:bg-primary-800">
             <Leaf size={21} strokeWidth={2.2} />
           </span>
           <span className="leading-tight">
             <span className="block text-[15px] font-extrabold tracking-tight text-slate-900 sm:text-base">Rakiya-Abimana</span>
-            <span className="hidden text-[10px] font-medium tracking-wide text-slate-500 sm:block">SKILLS · WORK · GROWTH</span>
+            <span className="hidden text-[10px] font-medium tracking-wide text-slate-500 sm:block">{t("common.tagline", "Skills · Work · Growth")}</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t("nav.mainNavigation", "Main navigation")}>
           {primaryLinks.map((item) => {
             const Icon = item.icon;
             return (
@@ -166,7 +166,7 @@ export function Navbar() {
               </Link>
             </div>
           )}
-          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 lg:hidden" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 lg:hidden" aria-label={mobileMenuOpen ? t("nav.closeMenu", "Close menu") : t("nav.openMenu", "Open menu")} aria-expanded={mobileMenuOpen}>
             {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
@@ -174,7 +174,7 @@ export function Navbar() {
 
       {mobileMenuOpen && (
         <div className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 lg:hidden">
-          <nav className="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2" aria-label="Mobile navigation">
+          <nav className="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2" aria-label={t("nav.mainNavigation", "Main navigation")}>
             {permittedNavItems.map((item) => {
               const Icon = item.icon;
               return <Link key={item.href} href={item.href} className={mobileClass(item.href)}>
