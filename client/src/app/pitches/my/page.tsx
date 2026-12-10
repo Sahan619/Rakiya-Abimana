@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TrendingUp, PlusCircle, ArrowRight, HeartHandshake, CheckCircle2, Clock, XCircle } from "lucide-react";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
+import { VerifiedBadge } from "../../../components/VerifiedBadge";
 
 export default function MyPitchesPage() {
   const { can, loading: authLoading, user } = useAuth();
@@ -92,7 +93,10 @@ export default function MyPitchesPage() {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
                 <div>
-                  <h2 className="font-bold text-base sm:text-lg text-gray-900">{pitch.title}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-bold text-base sm:text-lg text-gray-900">{pitch.title}</h2>
+                    <VerifiedBadge isVerified={user?.isVerified} size="sm" />
+                  </div>
                   <div className="flex items-center space-x-3 text-xs text-gray-500 mt-1">
                     <span>{pitch.district?.nameEn}</span>
                     <span>• {pitch.sector?.nameEn}</span>

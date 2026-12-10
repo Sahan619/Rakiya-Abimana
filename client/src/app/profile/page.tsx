@@ -380,7 +380,11 @@ export default function ProfilePage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
               <ShieldCheck size={16} className="text-primary-700" />
-              <span>{user.isVerified ? "Verified Account" : "Verification Status"}</span>
+              <span>
+                {user.isVerified
+                  ? t("common.verifiedAccount", "Verified Account")
+                  : t("common.verificationStatus", "Verification Status")}
+              </span>
             </Link>
           </div>
         </div>

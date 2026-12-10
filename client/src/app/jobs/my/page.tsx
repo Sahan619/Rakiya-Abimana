@@ -19,6 +19,7 @@ import {
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { api } from "../../../lib/api";
+import { VerifiedBadge } from "../../../components/VerifiedBadge";
 
 interface District {
   id: string;
@@ -320,6 +321,11 @@ export default function MyJobsPage() {
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
                       {job.title}
                     </h2>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-700">Published by you</span>
+                      <VerifiedBadge isVerified={user.isVerified} size="sm" />
+                    </div>
 
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
                       <span className="inline-flex items-center gap-1.5">

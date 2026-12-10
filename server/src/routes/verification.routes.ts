@@ -147,6 +147,11 @@ router.post(
           }
         });
 
+        await transaction.user.update({
+          where: { id: user.id },
+          data: { isVerified: false }
+        });
+
         if (uploadedMetadata.length > 0) {
           await transaction.uploadedFile.createMany({
             data: uploadedMetadata.map((file) => ({

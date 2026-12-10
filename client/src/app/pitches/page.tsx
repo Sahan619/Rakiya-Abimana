@@ -157,8 +157,13 @@ export default function PitchesPage() {
                       <h2 className="font-bold text-base sm:text-lg text-gray-900 mt-2 leading-snug">
                         {titleToDisplay}
                       </h2>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-gray-700">
+                          {pitch.entrepreneur?.fullName}
+                        </span>
+                        <VerifiedBadge isVerified={pitch.entrepreneur?.isVerified} size="sm" />
+                      </div>
                     </div>
-                    <VerifiedBadge isVerified={pitch.entrepreneur?.isVerified} size="sm" />
                   </div>
 
                   <MachineTranslationNotice

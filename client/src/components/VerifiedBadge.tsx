@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 interface VerifiedBadgeProps {
@@ -16,6 +16,11 @@ export function VerifiedBadge({
   showLabel = true
 }: VerifiedBadgeProps) {
   const { t } = useLanguage();
+  const badgeLabel = t("common.verified", "Verified");
+  const badgeTooltip = t(
+    "common.verifiedTooltip",
+    "Verified by the platform administration"
+  );
 
   if (!isVerified) {
     return null;
@@ -35,11 +40,17 @@ export function VerifiedBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold shadow-sm ${sizeClasses[size]}`}
-      title="Verified Sri Lankan Citizen / Registered Business"
+      role="img"
+      aria-label={badgeTooltip}
+      className={`inline-flex shrink-0 items-center rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold shadow-sm ${sizeClasses[size]}`}
+      title={badgeTooltip}
     >
-      <ShieldCheck size={iconSizes[size]} className="text-emerald-700 flex-shrink-0" />
-      {showLabel && <span>{t("common.verified", "Verified")}</span>}
+      <ShieldCheck
+        size={iconSizes[size]}
+        className="text-emerald-700 flex-shrink-0"
+        aria-hidden="true"
+      />
+      {showLabel && <span>{badgeLabel}</span>}
     </span>
   );
 }
