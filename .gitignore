@@ -1,35 +1,63 @@
-# Dependencies
+
+# ==========================================
+# Node.js Dependencies
+# ==========================================
 node_modules/
 .pnp/
 .pnp.js
 
-# Build outputs
+# ==========================================
+# Build Outputs
+# ==========================================
 dist/
 build/
 .next/
 out/
+*.tsbuildinfo
 
-# Database & Uploads
-*.log
+# ==========================================
+# Database and Uploaded Files
+# ==========================================
 pgdata/
 uploads/
 dev.db
 dev.db-journal
+*.log
+*.backup
 
-# Environment variables
+# ==========================================
+# Environment Variables and Secrets
+# ==========================================
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+**/.env
+**/.env.*
+.env.docker
 
-# IDE
+# ==========================================
+# Python Virtual Environments
+# ==========================================
+.venv/
+venv/
+**/.venv/
+**/venv/
+
+# Python Cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+
+# ==========================================
+# IDE Settings
+# ==========================================
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# OS
+# ==========================================
+# Operating System Files
+# ==========================================
 Thumbs.db
 .DS_Store
-

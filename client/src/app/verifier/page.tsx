@@ -219,7 +219,7 @@ export default function VerifierQueuePage() {
                     <div className="space-y-1 mt-0.5">
                       {item.gramaNiladhariDocUrl ? (
                         <a
-                          href={`http://localhost:5000${item.gramaNiladhariDocUrl}`}
+                         href={`${process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"}${item.gramaNiladhariDocUrl}`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
@@ -232,7 +232,7 @@ export default function VerifierQueuePage() {
                       )}
                       {item.businessRegDocUrl && (
                         <a
-                          href={`http://localhost:5000${item.businessRegDocUrl}`}
+                          href={`${process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"}${item.businessRegDocUrl}`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
