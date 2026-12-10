@@ -1,0 +1,22 @@
+﻿name: Rakiya-Abimana CD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Manual Deployment
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Deployment Configuration
+        run: |
+          echo "Manual deployment approved."
+          echo "Deployment target is not configured yet."
+          echo "No application deployment was performed."
