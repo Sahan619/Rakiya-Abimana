@@ -20,6 +20,8 @@ export const PERMISSION_NAMES = [
   "chat:use",
   "verification:submit",
   "verification:review",
+  "verification:view_unmasked_nic",
+  "verification:view_documents",
   "pitch:review",
   "user:manage",
   "settings:manage",
@@ -56,6 +58,8 @@ export const PERMISSIONS: Record<Permission, PermissionMetadata> = {
   "chat:use": {},
   "verification:submit": {},
   "verification:review": {},
+  "verification:view_unmasked_nic": {},
+  "verification:view_documents": {},
   "pitch:review": {},
   "user:manage": {},
   "settings:manage": {},
@@ -109,6 +113,8 @@ export const ROLE_DEFINITIONS: Record<Role, RoleDefinition> = {
       "pitch:browse_approved",
       "funder:browse",
       "verification:review",
+      "verification:view_unmasked_nic",
+      "verification:view_documents",
       "pitch:review"
     ]
   },

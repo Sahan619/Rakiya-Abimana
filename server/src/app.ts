@@ -18,8 +18,11 @@ import adminRoutes from "./routes/admin.routes";
 import masterRoutes from "./routes/master.routes";
 import funderRoutes from "./routes/funders.routes";
 import uploadRoutes from "./routes/upload.routes";
-import { authenticateToken } from "./middleware/auth.middleware";
-import { hasPermission } from "./config/permissions";
+import {
+  authenticateToken,
+  isAuthorizedVerificationDocumentReviewer
+} from "./middleware/auth.middleware";
+import multer from "multer";
 
 export const app = express();
 const prisma = new PrismaClient();
@@ -69,11 +72,12 @@ app.use(
         return res.status(404).json({ error: "File not found" });
       }
 
-      const isVerifier = hasPermission(req.user!.roles, "verification:review");
+      const isVerifier = isAuthorizedVerificationDocumentReviewer(req.user!.roles);
       if (!isVerifier && verification.userId !== req.user!.id) {
         return res.status(403).json({ error: "Access denied. Insufficient permissions." });
       }
 
+      res.setHeader("Cache-Control", "no-store, private");
       return next();
     } catch (error) {
       console.error("Upload access check error:", error);
@@ -116,6 +120,9 @@ app.use("/api/uploads", uploadRoutes);
 // Global error handler
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error("Unhandled error:", err);
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: err.message || "Invalid file upload" });
+  }
   const status = err.status || 500;
   res.status(status).json({
     error: err.message || "An unexpected internal server error occurred"

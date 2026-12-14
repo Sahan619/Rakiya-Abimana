@@ -11,7 +11,9 @@ const fileFilter = (
   if (allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error("Only .pdf, .jpg, .jpeg, and .png files are accepted"));
+    const err = new Error("Only .pdf, .jpg, .jpeg, and .png files are accepted") as Error & { status?: number };
+    err.status = 400;
+    cb(err);
   }
 };
 
