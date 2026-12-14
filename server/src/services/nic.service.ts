@@ -174,3 +174,18 @@ export function getVerificationHook(hookType = process.env.VERIFICATION_HOOK): I
   return new FormatVerificationHook();
 }
 
+/**
+ * Mask a Sri Lankan NIC (old 9-digit + V/X or new 12-digit) keeping only the
+ * trailing 3 characters visible, e.g. `991234567V` -> `*******67V`.
+ */
+export function maskNic(nicRaw: string | null | undefined): string {
+  const normalized = (nicRaw || "").trim().toUpperCase();
+  if (!normalized) {
+    return "";
+  }
+  if (normalized.length <= 3) {
+    return "*".repeat(normalized.length);
+  }
+  return `${"*".repeat(normalized.length - 3)}${normalized.slice(-3)}`;
+}
+
