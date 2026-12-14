@@ -71,8 +71,10 @@ model User {
   employerProfile         EmployerProfile?
   entrepreneurProfile     EntrepreneurProfile?
   funderProfile           FunderProfile?
-  trainingProviderProfile TrainingProviderProfile?
-  verificationRequest     VerificationRequest?
+  trainingProviderProfile      TrainingProviderProfile?
+  verificationRequest          VerificationRequest?
+  verificationAttempts         VerificationAttempt[]    @relation("UserVerificationAttempts")
+  reviewedVerificationAttempts VerificationAttempt[]    @relation("ReviewerVerificationAttempts")
 
   jobsPosted      Job[]
   jobApplications JobApplication[]
@@ -250,8 +252,33 @@ model VerificationRequest {
   checklistResult      String? // JSON string with checklist checks
   reviewerId           String?
   reviewedAt           DateTime?
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  attempts VerificationAttempt[]
+}
+
+model VerificationAttempt {
+  id                    String              @id @default(uuid())
+  verificationRequestId String
+  verificationRequest   VerificationRequest @relation(fields: [verificationRequestId], references: [id], onDelete: Cascade)
+  userId                String
+  user                  User                @relation("UserVerificationAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  attemptNumber         Int
+  status                VerificationStatus  @default(PENDING)
+  nicFormat             String?
+  dobMatch              Boolean?
+  rejectionReason       String?
+  checklistResult       String?
+  reviewerId            String?
+  reviewer              User?               @relation("ReviewerVerificationAttempts", fields: [reviewerId], references: [id], onDelete: SetNull)
+  submittedAt           DateTime            @default(now())
+  reviewedAt            DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@unique([verificationRequestId, attemptNumber])
+  @@index([userId, attemptNumber])
 }
 
 model Job {

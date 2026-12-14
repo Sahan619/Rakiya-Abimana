@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { PrismaClient, Role } from "@prisma/client";
+import { hasPermission } from "../config/permissions";
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || "rakiya_abimana_jwt_super_secret_key_2026_lk";
@@ -23,6 +24,14 @@ declare global {
       user?: AuthenticatedUser;
     }
   }
+}
+
+export function isAuthorizedVerificationDocumentReviewer(roles: readonly Role[]): boolean {
+  return roles.includes(Role.Verifier) && hasPermission(roles, "verification:view_documents");
+}
+
+export function isAuthorizedUnmaskedNicReviewer(roles: readonly Role[]): boolean {
+  return roles.includes(Role.Verifier) && hasPermission(roles, "verification:view_unmasked_nic");
 }
 
 export async function authenticateToken(req: Request, res: Response, next: NextFunction) {
