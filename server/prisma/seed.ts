@@ -18,6 +18,34 @@ async function ensureDemoRole(userId: string, role: Role) {
   });
 }
 
+async function ensureDemoAttempt(
+  verificationRequestId: string,
+  userId: string,
+  status: VerificationStatus,
+  nicFormat: string | null,
+  dobMatch: boolean | null,
+  reviewerId?: string | null,
+  reviewedAt?: Date | null
+) {
+  const existingCount = await prisma.verificationAttempt.count({
+    where: { verificationRequestId }
+  });
+  if (existingCount === 0) {
+    await prisma.verificationAttempt.create({
+      data: {
+        verificationRequestId,
+        userId,
+        attemptNumber: 1,
+        status,
+        nicFormat,
+        dobMatch,
+        reviewerId: reviewerId ?? null,
+        reviewedAt: reviewedAt ?? null
+      }
+    });
+  }
+}
+
 async function main() {
   console.log("Starting seed process for Sri Lanka Jobs & Micro-Business Funding Platform...");
 
@@ -144,7 +172,7 @@ async function main() {
   await ensureDemoRole(kamal.id, Role.JobSeeker);
 
   // Kamal's verification record
-  await prisma.verificationRequest.upsert({
+  const kamalVerification = await prisma.verificationRequest.upsert({
     where: { userId: kamal.id },
     update: {},
     create: {
@@ -157,6 +185,15 @@ async function main() {
       reviewedAt: new Date()
     }
   });
+  await ensureDemoAttempt(
+    kamalVerification.id,
+    kamal.id,
+    kamalVerification.status,
+    kamalVerification.nicFormat,
+    kamalVerification.dobMatch,
+    kamalVerification.reviewerId,
+    kamalVerification.reviewedAt
+  );
 
   // JobSeeker 2 - Priya (Jaffna)
   const priya = await prisma.user.upsert({
@@ -215,7 +252,7 @@ async function main() {
   });
   await ensureDemoRole(sunil.id, Role.Employer);
 
-  await prisma.verificationRequest.upsert({
+  const sunilVerification = await prisma.verificationRequest.upsert({
     where: { userId: sunil.id },
     update: {},
     create: {
@@ -228,6 +265,15 @@ async function main() {
       reviewedAt: new Date()
     }
   });
+  await ensureDemoAttempt(
+    sunilVerification.id,
+    sunil.id,
+    sunilVerification.status,
+    sunilVerification.nicFormat,
+    sunilVerification.dobMatch,
+    sunilVerification.reviewerId,
+    sunilVerification.reviewedAt
+  );
 
   // Entrepreneur 1 - Anura (Kandy, Verified with approved pitch)
   const anura = await prisma.user.upsert({
@@ -249,7 +295,7 @@ async function main() {
   });
   await ensureDemoRole(anura.id, Role.Entrepreneur);
 
-  await prisma.verificationRequest.upsert({
+  const anuraVerification = await prisma.verificationRequest.upsert({
     where: { userId: anura.id },
     update: {},
     create: {
@@ -262,6 +308,15 @@ async function main() {
       reviewedAt: new Date()
     }
   });
+  await ensureDemoAttempt(
+    anuraVerification.id,
+    anura.id,
+    anuraVerification.status,
+    anuraVerification.nicFormat,
+    anuraVerification.dobMatch,
+    anuraVerification.reviewerId,
+    anuraVerification.reviewedAt
+  );
 
   // Entrepreneur 2 - Fatima (Galle, Pending Verification)
   const fatima = await prisma.user.upsert({
@@ -283,7 +338,7 @@ async function main() {
   });
   await ensureDemoRole(fatima.id, Role.Entrepreneur);
 
-  await prisma.verificationRequest.upsert({
+  const fatimaVerification = await prisma.verificationRequest.upsert({
     where: { userId: fatima.id },
     update: {},
     create: {
@@ -294,6 +349,13 @@ async function main() {
       status: VerificationStatus.PENDING
     }
   });
+  await ensureDemoAttempt(
+    fatimaVerification.id,
+    fatima.id,
+    fatimaVerification.status,
+    fatimaVerification.nicFormat,
+    fatimaVerification.dobMatch
+  );
 
   // Funder - Lanka Funder (CSR Business)
   const funder = await prisma.user.upsert({
