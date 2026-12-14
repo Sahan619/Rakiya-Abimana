@@ -10,7 +10,8 @@ import {
   FileText,
   Upload,
   Lock,
-  Info
+  Info,
+  History
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -25,6 +26,7 @@ export default function VerificationPage() {
   const [gramaDoc, setGramaDoc] = useState<File | null>(null);
   const [businessDoc, setBusinessDoc] = useState<File | null>(null);
   const [statusData, setStatusData] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -43,8 +45,9 @@ export default function VerificationPage() {
     setLoading(true);
     try {
       const res = await api.get("/verification/my-status");
-      if (res && res.verification) {
-        setStatusData(res.verification);
+      if (res) {
+        setStatusData(res.verification || null);
+        setHistory(Array.isArray(res.history) ? res.history : []);
       }
     } catch (err) {
       console.error("Failed to fetch verification status", err);
@@ -74,6 +77,9 @@ export default function VerificationPage() {
 
       const res = await api.post("/verification/submit", formData);
       setMessage(res.message || "Verification submitted successfully.");
+      setNicNumber("");
+      setGramaDoc(null);
+      setBusinessDoc(null);
       await fetchStatus();
       await refreshUser();
     } catch (err: any) {
@@ -128,7 +134,7 @@ export default function VerificationPage() {
           <span>
             {t(
               "verification.encryptionNotice",
-              "Your NIC number is encrypted at rest using AES-256-GCM. Only authorized verifiers and admins can review raw NIC documents; everyone else sees your Verified badge only."
+              "Your NIC number is encrypted at rest using AES-256-GCM. Only authorized Verifiers can review unmasked NIC numbers and private identity documents; everyone else sees only masked details or your Verified badge."
             )}
           </span>
         </div>
@@ -186,11 +192,94 @@ export default function VerificationPage() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600 font-medium">NIC Format Recognized:</span>
-              <span className="font-bold text-gray-800">{statusData.nicFormat} FORMAT</span>
+              <span className="font-bold text-gray-800">
+                {statusData.nicFormat ? `${statusData.nicFormat} FORMAT` : "N/A"}
+              </span>
             </div>
             <p className="text-[11px] text-gray-500 italic pt-1">
               * The system compares the date of birth embedded in your NIC with your profile DOB. This result is system-set and cannot be altered by anyone.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Verification History Section */}
+      {history.length > 0 && (
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 className="text-sm font-bold uppercase text-gray-700 flex items-center space-x-2">
+              <History size={17} className="text-primary-700" />
+              <span>{t("verification.historyHeading", "Verification History")}</span>
+            </h2>
+            <span className="text-xs text-gray-500">
+              {history.length} {history.length === 1 ? "attempt" : "attempts"}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {history.map((attempt) => {
+              const statusLabel =
+                attempt.status === "APPROVED"
+                  ? t("common.approved", "Approved")
+                  : attempt.status === "REJECTED"
+                    ? t("common.rejected", "Rejected")
+                    : t("common.pending", "Pending Review");
+
+              const statusClasses =
+                attempt.status === "APPROVED"
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : attempt.status === "REJECTED"
+                    ? "bg-red-50 text-red-800 border-red-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200";
+
+              return (
+                <div
+                  key={attempt.id}
+                  className="border border-gray-200 rounded-xl p-4 bg-gray-50/70 space-y-2"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="font-bold text-sm text-gray-900">
+                      {t("verification.attemptLabel", "Attempt")} {attempt.attemptNumber} — {statusLabel}
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border w-fit ${statusClasses}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-600">
+                    <div>
+                      <span className="font-semibold text-gray-700">
+                        {t("verification.decisionLabel", "Decision")}:{" "}
+                      </span>
+                      <span>{statusLabel}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-gray-700">
+                        {t("verification.submittedOn", "Submitted")}:{" "}
+                      </span>
+                      <span>{new Date(attempt.submittedAt).toLocaleDateString()}</span>
+                    </div>
+                    {attempt.reviewedAt && (
+                      <div>
+                        <span className="font-semibold text-gray-700">
+                          {t("verification.decisionOn", "Decision Date")}:{" "}
+                        </span>
+                        <span>{new Date(attempt.reviewedAt).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {attempt.rejectionReason && (
+                    <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+                      <span className="font-bold">
+                        {t("verification.rejectionReasonLabel", "Reason")}:{" "}
+                      </span>
+                      <span>{attempt.rejectionReason}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

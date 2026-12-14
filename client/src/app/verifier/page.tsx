@@ -22,6 +22,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/a
 export default function VerifierQueuePage() {
   const { can, loading: authLoading } = useAuth();
   const hasReviewAccess = can("verification:review") || can("pitch:review");
+  const canViewUnmaskedNic = can("verification:view_unmasked_nic");
+  const canViewDocuments = can("verification:view_documents");
 
   const [activeTab, setActiveTab] = useState<"identity" | "pitches">("identity");
   const [identityQueue, setIdentityQueue] = useState<any[]>([]);
@@ -50,6 +52,7 @@ export default function VerifierQueuePage() {
 
   const fetchQueues = async () => {
     setLoading(true);
+    setError(null);
     try {
       const [idRes, pitchRes] = await Promise.all([
         can("verification:review") ? api.get("/verification/queue?status=PENDING") : Promise.resolve(null),
@@ -57,8 +60,9 @@ export default function VerifierQueuePage() {
       ]);
       if (idRes?.queue) setIdentityQueue(idRes.queue);
       if (pitchRes?.queue) setPitchQueue(pitchRes.queue);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load verification queues", err);
+      setError(err?.message || "Failed to load verification queue.");
     } finally {
       setLoading(false);
     }
@@ -73,9 +77,9 @@ export default function VerifierQueuePage() {
     if (type === "identity") {
       setChecklist({
         nicValidFormat: item.nicFormat !== "INVALID",
-        dobMatchesNic: item.dobMatch,
-        gramaDocAuthentic: !!item.gramaNiladhariDocUrl,
-        businessProofVerified: !!item.businessRegDocUrl
+        dobMatchesNic: Boolean(item.dobMatch),
+        gramaDocAuthentic: Boolean(item.hasGramaNiladhariDoc || item.gramaNiladhariDocUrl),
+        businessProofVerified: Boolean(item.hasBusinessRegDoc || item.businessRegDocUrl)
       });
     }
   };
@@ -123,7 +127,7 @@ export default function VerifierQueuePage() {
         <ShieldCheck className="mx-auto text-gray-400 mb-3" size={40} />
         <h2 className="text-lg font-bold text-gray-900">Access Restricted</h2>
         <p className="text-gray-500 text-xs mt-1">
-          This portal is reserved for appointed Sri Lankan Verification Officers and Administrators.
+          This portal is reserved for authorized Verification Officers and Administrators. Unmasked NIC numbers and private identity documents are accessible to Verifiers only.
         </p>
       </div>
     );
@@ -150,6 +154,13 @@ export default function VerifierQueuePage() {
       </aside>
 
       <div className="min-w-0 space-y-6">
+      {activeTab === "identity" && error && !selectedItem && (
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
+          <AlertCircle size={16} />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Tab 1: Identity & Business Verification Queue */}
       {activeTab === "identity" && (
         <div className="space-y-4">
@@ -190,14 +201,26 @@ export default function VerifierQueuePage() {
                   </button>
                 </div>
 
-                {/* Secure Decrypted Details for Verifier */}
+                {/* Role-scoped NIC & Document Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 p-3.5 rounded-xl border border-amber-200 text-xs">
                   <div>
-                    <span className="text-amber-800 font-semibold block">Decrypted NIC:</span>
-                    <span className="font-mono font-bold text-amber-950 text-sm tracking-wider">
-                      {item.rawNic}
+                    <span className="text-amber-800 font-semibold block">
+                      {canViewUnmaskedNic ? "Decrypted NIC:" : "Masked NIC:"}
                     </span>
-                    <span className="text-[10px] text-gray-500 block">Format: {item.nicFormat}</span>
+                    <span className="font-mono font-bold text-amber-950 text-sm tracking-wider">
+                      {canViewUnmaskedNic
+                        ? item.rawNic || "Not provided"
+                        : item.maskedNic || "Not provided"}
+                    </span>
+                    <span className="text-[10px] text-gray-500 block">
+                      Format: {item.nicFormat || "Document only"}
+                    </span>
+                    {!canViewUnmaskedNic && (
+                      <span className="inline-flex items-center gap-1 text-[10px] text-amber-800 mt-0.5">
+                        <Lock size={10} />
+                        <span>Full NIC restricted to Verifiers</span>
+                      </span>
+                    )}
                   </div>
 
                   <div>
@@ -218,45 +241,105 @@ export default function VerifierQueuePage() {
 
                   <div>
                     <span className="text-amber-800 font-semibold block">Attached Documents:</span>
-                    <div className="space-y-1 mt-0.5">
-                      {item.gramaNiladhariDocUrl ? (
-                        <a
-                          href={`${API_BASE_URL}/verification/document/${item.id}/gramaNiladhariDoc`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
-                        >
-                          <ExternalLink size={12} />
-                          <span>Grama Niladhari Cert</span>
-                        </a>
-                      ) : (
-                        <span className="text-gray-400">No Grama Cert</span>
-                      )}
-                      {item.businessRegDocUrl && (
-                        <a
-                          href={`${API_BASE_URL}/verification/document/${item.id}/businessRegDoc`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
-                        >
-                          <ExternalLink size={12} />
-                          <span>Business Reg Doc</span>
-                        </a>
-                      )}
-                      {item.institutionDocUrl && (
-                        <a
-                          href={`${API_BASE_URL}/verification/document/${item.id}/institutionDoc`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
-                        >
-                          <ExternalLink size={12} />
-                          <span>Institution Doc</span>
-                        </a>
-                      )}
-                    </div>
+                    {canViewDocuments ? (
+                      <div className="space-y-1 mt-0.5">
+                        {item.gramaNiladhariDocUrl ? (
+                          <a
+                            href={`${API_BASE_URL}/verification/document/${item.id}/gramaNiladhariDoc`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
+                          >
+                            <ExternalLink size={12} />
+                            <span>Grama Niladhari Cert</span>
+                          </a>
+                        ) : (
+                          <span className="text-gray-400">No Grama Cert</span>
+                        )}
+                        {item.businessRegDocUrl && (
+                          <a
+                            href={`${API_BASE_URL}/verification/document/${item.id}/businessRegDoc`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
+                          >
+                            <ExternalLink size={12} />
+                            <span>Business Reg Doc</span>
+                          </a>
+                        )}
+                        {item.institutionDocUrl && (
+                          <a
+                            href={`${API_BASE_URL}/verification/document/${item.id}/institutionDoc`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary-700 hover:underline flex items-center space-x-1 font-semibold"
+                          >
+                            <ExternalLink size={12} />
+                            <span>Institution Doc</span>
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-1 mt-0.5 text-[11px] text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Lock size={11} className="text-amber-700" />
+                          <span>
+                            Grama Niladhari Cert:{" "}
+                            <strong>{item.hasGramaNiladhariDoc ? "Submitted (Verifier-only)" : "Not submitted"}</strong>
+                          </span>
+                        </div>
+                        {item.hasBusinessRegDoc && (
+                          <div className="flex items-center gap-1">
+                            <Lock size={11} className="text-amber-700" />
+                            <span>Business Reg Doc: <strong>Submitted (Verifier-only)</strong></span>
+                          </div>
+                        )}
+                        {item.hasInstitutionDoc && (
+                          <div className="flex items-center gap-1">
+                            <Lock size={11} className="text-amber-700" />
+                            <span>Institution Doc: <strong>Submitted (Verifier-only)</strong></span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {Array.isArray(item.attempts) && item.attempts.length > 0 && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                    <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                      <ClipboardList size={13} />
+                      <span>Decision History ({item.attempts.length} attempt{item.attempts.length === 1 ? "" : "s"})</span>
+                    </span>
+                    <div className="space-y-1">
+                      {item.attempts.map((attempt: any) => (
+                        <div key={attempt.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-600 border-t border-slate-200/70 pt-1 first:border-t-0 first:pt-0">
+                          <div>
+                            <span className="font-semibold text-slate-800">Attempt {attempt.attemptNumber}</span>
+                            {" — "}
+                            <span
+                              className={
+                                attempt.status === "APPROVED"
+                                  ? "text-emerald-700 font-semibold"
+                                  : attempt.status === "REJECTED"
+                                    ? "text-red-700 font-semibold"
+                                    : "text-amber-700 font-semibold"
+                              }
+                            >
+                              {attempt.status}
+                            </span>
+                            {attempt.rejectionReason && (
+                              <span className="text-red-700"> ({attempt.rejectionReason})</span>
+                            )}
+                          </div>
+                          <span className="text-slate-400">
+                            {new Date(attempt.reviewedAt || attempt.submittedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))
           )}
@@ -325,7 +408,14 @@ export default function VerifierQueuePage() {
             )}
 
             {/* Checklist */}
-            {reviewType === "identity" && (
+            {reviewType === "identity" && !canViewDocuments && (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl flex items-center space-x-2">
+                <Lock size={15} className="shrink-0" />
+                <span>Private identity documents and unmasked NIC numbers are restricted to Verifiers only.</span>
+              </div>
+            )}
+
+            {reviewType === "identity" && canViewDocuments && (
               <div className="space-y-2 text-xs bg-gray-50 p-3.5 rounded-xl border border-gray-200">
                 <p className="font-bold text-gray-800 uppercase text-[11px]">Verification Checklist:</p>
                 <label className="flex items-center space-x-2">

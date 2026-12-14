@@ -142,7 +142,13 @@
     "dobCheckNotice": "Automatic system validation verifies that the date of birth encoded in your NIC matches your profile date of birth.",
     "dobMatchSuccess": "NIC Date of Birth matched successfully.",
     "dobMatchFailed": "NIC Date of Birth does not match entered date of birth.",
-    "encryptionNotice": "Your NIC number is encrypted at rest using AES-256-GCM. It is only accessible to authorized verifiers and admins."
+    "encryptionNotice": "Your NIC number is encrypted at rest using AES-256-GCM. Only authorized Verifiers can review unmasked NIC numbers and private identity documents; everyone else sees only masked details or your Verified badge.",
+    "historyHeading": "Verification History",
+    "attemptLabel": "Attempt",
+    "submittedOn": "Submitted",
+    "decisionOn": "Decision Date",
+    "decisionLabel": "Decision",
+    "rejectionReasonLabel": "Reason"
   },
   "jobs": {
     "title": "Available Jobs Across Sri Lanka",
