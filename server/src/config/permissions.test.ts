@@ -35,6 +35,8 @@ const expectedPermissions: Record<Role, Permission[]> = {
     "pitch:browse_approved",
     "funder:browse",
     "verification:review",
+    "verification:view_unmasked_nic",
+    "verification:view_documents",
     "pitch:review",
     "profile:manage_own",
     "notification:view_own"
@@ -96,6 +98,10 @@ test("every role has exactly its configured permission allow-list", () => {
   assert.equal(hasPermission([Role.JobSeeker], "job:create"), false);
   assert.equal(hasPermission([Role.Admin], "pitch:review"), false);
   assert.equal(hasPermission([Role.Admin], "verification:review"), true);
+  assert.equal(hasPermission([Role.Admin], "verification:view_unmasked_nic"), false);
+  assert.equal(hasPermission([Role.Admin], "verification:view_documents"), false);
+  assert.equal(hasPermission([Role.Verifier], "verification:view_unmasked_nic"), true);
+  assert.equal(hasPermission([Role.Verifier], "verification:view_documents"), true);
   assert.equal(hasPermission([Role.Entrepreneur], "job:create"), false);
   assert.equal(hasPermission([Role.Funder], "job:apply"), false);
 });

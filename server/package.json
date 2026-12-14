@@ -9,6 +9,8 @@
     "start": "node dist/index.js",
     "test:permissions": "ts-node src/config/permissions.test.ts",
     "test:crypto": "ts-node src/services/crypto.service.test.ts",
+    "test:nic": "ts-node src/services/nic.service.test.ts",
+    "test:verification": "ts-node src/routes/verification.routes.test.ts",
     "test:account-deletion": "ts-node src/services/account-deletion.service.test.ts",
     "test:s3-integration": "ts-node src/services/s3-upload.integration.test.ts",
     "test:s3-validation": "ts-node src/services/s3-upload.service.test.ts",
@@ -17,7 +19,8 @@
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "seed": "ts-node prisma/seed.ts",
-    "seed:demo-jobs": "ts-node prisma/seed-demo-jobs.ts"
+    "seed:demo-jobs": "ts-node prisma/seed-demo-jobs.ts",
+    "backfill:verification-history": "ts-node prisma/backfill-verification-history.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",
